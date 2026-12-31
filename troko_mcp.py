@@ -6,14 +6,18 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from dotenv import load_dotenv
 import websockets
-import tinytuya
+
+try:
+    import tinytuya
+except ImportError:
+    tinytuya = None
 
 load_dotenv()
 
 MCP_ENDPOINT = os.getenv("XIAOZHI_MCP_ENDPOINT", "")
 TAVILY_API_KEY = os.getenv("XIAOZHI_TAVILY_API_KEY", "")
 
-# Variables de Tuya Cloud (se configuran en Render -> Environment)
+# Variables de Tuya Cloud (opcional, se configuran en Render -> Environment)
 TUYA_REGION = os.getenv("TUYA_REGION", "us")
 TUYA_ACCESS_ID = os.getenv("TUYA_ACCESS_ID", "")
 TUYA_ACCESS_SECRET = os.getenv("TUYA_ACCESS_SECRET", "")
@@ -72,6 +76,8 @@ def buscar_en_tavily(query: str) -> str:
 
 
 def controlar_domotica(dispositivo: str, accion: str) -> str:
+    if tinytuya is None:
+        return "Tuya no está instalado todavía (falta agregar tinytuya a requirements.txt)."
     if not (TUYA_ACCESS_ID and TUYA_ACCESS_SECRET and TUYA_DEVICE_ID):
         return (
             "Faltan configurar TUYA_ACCESS_ID, TUYA_ACCESS_SECRET o "
